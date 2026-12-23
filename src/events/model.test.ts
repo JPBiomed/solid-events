@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { createSolidDataset, createThing, addLiteral, setThing } from "@inrupt/solid-client";
+import { addStringNoLocale, addUrl, createSolidDataset, createThing, addLiteral, setThing } from "@inrupt/solid-client";
 import {
   applyEvent, applyLessonToTemplate, datasetToEvent, emptyEvent, emptyTemplate, eventSubject, fromInputs, listState,
   planDocOf, readDateTime, slugify, toOffsetIso, type Plan,
 } from "./model";
-import { SCHEMA, XSD } from "./vocab";
+import { MOM, MOM_OLD, SCHEMA, XSD } from "./vocab";
 
 const lit = (value: string) => ({ termType: "Literal", value, language: "", datatype: { termType: "NamedNode", value: XSD("dateTime") } }) as Parameters<typeof addLiteral>[2];
 
@@ -50,6 +50,24 @@ describe("event", () => {
     t = addLiteral(t, "https://uitdatabank.test/id", lit("2026-01-01T00:00:00Z"));
     const again = applyEvent(t, { ...ev, title: "Repair café XL" }, { now: new Date() })[0];
     expect(again.predicates["https://uitdatabank.test/id"]).toBeDefined();
+  });
+
+  // Events saved before December 2026 use a placeholder address for mom:.
+  // Read without it, every published event would turn into a draft.
+  it("reads events saved with the old mom: address, and saves them with the real one", () => {
+    let t = createThing({ url: ev.id });
+    t = addStringNoLocale(t, MOM_OLD("publicationStatus"), "published");
+    t = addUrl(t, MOM_OLD("space"), "https://map.test/space/1");
+    t = addUrl(t, MOM_OLD("machine"), "https://pod.test/inventory/items/laser.ttl#it");
+    const read = datasetToEvent(setThing(createSolidDataset(), t), doc)!;
+    expect(read).toMatchObject({ publication: "published", space: "https://map.test/space/1", machines: ["https://pod.test/inventory/items/laser.ttl#it"] });
+
+    // Unlinking the space must not bring the old one back.
+    const saved = applyEvent(t, { ...read, space: "" }, { now: new Date() })[0];
+    for (const term of ["publicationStatus", "space", "machine"]) expect(saved.predicates[MOM_OLD(term)]).toBeUndefined();
+    expect(saved.predicates[MOM("publicationStatus")]).toBeDefined();
+    expect(saved.predicates[MOM("machine")]).toBeDefined();
+    expect(datasetToEvent(setThing(createSolidDataset(), saved), doc)!.space).toBe("");
   });
 
   it("names the place even when only the space is known", () => {

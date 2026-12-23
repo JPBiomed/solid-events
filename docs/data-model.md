@@ -25,8 +25,9 @@ the public; `events/*/` and `events/templates/` only by the team.
 skip drafts even if they can read them.
 
 Prefixes: `schema:` <https://schema.org/>, `dct:` <http://purl.org/dc/terms/>,
-`mom:` <https://mapsofmaking.org/ns#> (**placeholder, to confirm** with the
-Maps of Making ontology), `ev:` <https://w3id.org/solid-events/vocab#> (this
+`mom:` <https://mapsofmaking.org/ns/mom#> (the Maps of Making ontology; events
+saved before December 2026 use the placeholder `https://mapsofmaking.org/ns#`,
+which readers should still accept and which the next save replaces), `ev:` <https://w3id.org/solid-events/vocab#> (this
 app's own terms; only ever added, never renamed).
 
 ## The event: shared with the federated calendar

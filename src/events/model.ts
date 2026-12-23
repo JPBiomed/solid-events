@@ -38,7 +38,7 @@ import {
   type Thing,
 } from "@inrupt/solid-client";
 import { readLiteral } from "../lib/literal";
-import { DCT, EV, MOM, RDF_TYPE, SCHEMA, XSD } from "./vocab";
+import { DCT, EV, MOM, MOM_OLD, RDF_TYPE, SCHEMA, XSD } from "./vocab";
 
 // ── Dates ──────────────────────────────────────────────────
 
@@ -207,6 +207,8 @@ export const EVENT_OWNED = [
   SCHEMA("name"), SCHEMA("description"), SCHEMA("startDate"), SCHEMA("endDate"), SCHEMA("eventStatus"), MOM("publicationStatus"),
   SCHEMA("location"), MOM("space"), SCHEMA("url"), SCHEMA("typicalAgeRange"), SCHEMA("isAccessibleForFree"), SCHEMA("offers"),
   SCHEMA("keywords"), MOM("machine"), SCHEMA("image"), EV("template"), SCHEMA("dateModified"), DCT("modified"),
+  // Cleared with the rest, so a saved event never says two things.
+  MOM_OLD("publicationStatus"), MOM_OLD("space"), MOM_OLD("machine"),
 ];
 
 export function eventSubject(docUrl: string): string {
@@ -216,7 +218,9 @@ export function eventSubject(docUrl: string): string {
 export function thingToEvent(t: Thing, ds: SolidDataset): EventRec {
   const statusIri = getUrl(t, SCHEMA("eventStatus")) ?? "";
   const status = (Object.keys(STATUS_IRI) as EventStatus[]).find((k) => STATUS_IRI[k] === statusIri) ?? "scheduled";
-  const pub = getStringNoLocale(t, MOM("publicationStatus"));
+  // Without the old address, a published event saved before the change would read as a draft.
+  const pub = getStringNoLocale(t, MOM("publicationStatus")) ?? getStringNoLocale(t, MOM_OLD("publicationStatus"));
+  const machines = getUrlAll(t, MOM("machine"));
   const placeIri = getUrl(t, SCHEMA("location"));
   const place = placeIri ? getThing(ds, placeIri) : null;
   const offerIri = getUrl(t, SCHEMA("offers"));
@@ -231,13 +235,13 @@ export function thingToEvent(t: Thing, ds: SolidDataset): EventRec {
     publication: pub === "published" || pub === "closed" ? pub : "draft",
     placeName: place ? text(place, SCHEMA("name")) : "",
     placeAddress: place ? text(place, SCHEMA("address")) : "",
-    space: getUrl(t, MOM("space")) ?? "",
+    space: getUrl(t, MOM("space")) ?? getUrl(t, MOM_OLD("space")) ?? "",
     registrationUrl: getUrl(t, SCHEMA("url")) ?? "",
     ageRange: text(t, SCHEMA("typicalAgeRange")),
     free: getBoolean(t, SCHEMA("isAccessibleForFree")),
     price: offer ? text(offer, SCHEMA("price")) : "",
     keywords: (getStringNoLocale(t, SCHEMA("keywords")) ?? "").split(",").map((k) => k.trim()).filter(Boolean),
-    machines: getUrlAll(t, MOM("machine")),
+    machines: machines.length ? machines : getUrlAll(t, MOM_OLD("machine")),
     image: getUrl(t, SCHEMA("image")) ?? "",
     template: getUrl(t, EV("template")) ?? "",
     organizer: getUrl(t, SCHEMA("organizer")) ?? undefined,
