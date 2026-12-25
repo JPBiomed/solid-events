@@ -31,3 +31,6 @@ export const MOM = ns("https://mapsofmaking.org/ns/mom#");
 export const MOM_OLD = ns("https://mapsofmaking.org/ns#");
 /** This app's own terms. Not dereferenceable yet; IRIs are only compared. */
 export const EV = ns("https://w3id.org/solid-events/vocab#");
+
+/** The shared standard events are written in (mapsofmaking_ontology, `standards/event/1`). */
+export const EVENT_STANDARD = "https://mapsofmaking.org/ns/standards/event/1";

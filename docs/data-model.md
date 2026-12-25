@@ -24,6 +24,11 @@ the public; `events/*/` and `events/templates/` only by the team.
 `mom:publicationStatus` says whether an event is meant to be public; readers
 skip drafts even if they can read them.
 
+**Found through the type index.** After an event is saved, the app adds
+`events/` to the pod's private type index (`src/lib/typeIndex.ts`,
+[ADR 013](adr/013-type-index-says-what-is-where.md)): class `schema:Event`,
+standard `https://mapsofmaking.org/ns/standards/event/1`.
+
 Prefixes: `schema:` <https://schema.org/>, `dct:` <http://purl.org/dc/terms/>,
 `mom:` <https://mapsofmaking.org/ns/mom#> (the Maps of Making ontology; events
 saved before December 2026 use the placeholder `https://mapsofmaking.org/ns#`,

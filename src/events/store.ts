@@ -106,6 +106,8 @@ export class EventStore {
   readonly templatesRoot: string;
   readonly icsUrl: string;
   readonly webId: string;
+  /** Called after an event is saved: `main.ts` adds them to the type index. */
+  onSaved: () => void = () => undefined;
 
   constructor(podRoot: string, webId = "", folder = "events/") {
     this.root = new URL(folder, podRoot).href;
@@ -206,6 +208,7 @@ export class EventStore {
     }
     for (const t of applyEvent(getThing(ds, saved.id), saved, { now, organizer: this.webId || undefined })) ds = setThing(ds, t);
     await this.write(doc, ds);
+    this.onSaved();
     await this.refreshFeed(now);
     return datasetToEvent(ds, doc) ?? saved;
   }
