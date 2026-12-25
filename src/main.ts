@@ -19,6 +19,8 @@ import { focusView, trackInputModality } from "./ui/a11y";
 import { renderError, renderPending } from "./ui/patterns";
 import { renderThemeButton, wireThemeButton } from "./ui/theme";
 import "./styles/events.css";
+import { registerAfterSave } from "./lib/typeIndex";
+import { EVENT_STANDARD, SCHEMA } from "./events/vocab";
 import { EventStore, DemoStore } from "./events/store";
 import { parseHash, resolve, type Ctx } from "./events/routes";
 import { seedDemo } from "./events/demo";
@@ -99,7 +101,13 @@ async function main(): Promise<void> {
 
   try {
     const podUrl = await getPrimaryPodUrl(webId);
-    await startApp(new EventStore(podUrl, webId), webId, podUrl);
+    const store = new EventStore(podUrl, webId);
+    store.onSaved = registerAfterSave(webId, podUrl, {
+      forClass: SCHEMA("Event"),
+      standard: EVENT_STANDARD,
+      location: store.root,
+    });
+    await startApp(store, webId, podUrl);
   } catch (err) {
     renderErrorView(webId, err);
   }
