@@ -3,6 +3,8 @@
 {
   "name": "solid-events",
   "compatibility_date": "2026-11-01",
+  // Empty on purpose: `wrangler preview`, which builds each pull request, refuses to run without it.
+  "previews": {},
   "assets": {
     "directory": "./dist",
     // Hash routes need nothing; any other path loads the app rather than a 404.
